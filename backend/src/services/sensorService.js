@@ -1,153 +1,174 @@
-const db = require('../config/db');
+'use strict';
 
+const db = require('../config/db');
 const ALLOWED_PROTOCOLS = new Set(['HTTP', 'MQTT', 'WebSocket']);
 
-function createInputError(message) {
-  const error = new Error(message);
-  error.statusCode = 400;
-  return error;
+function inputError(message) {
+  const e = new Error(message);
+  e.statusCode = 400;
+  return e;
 }
 
-/**
- * Mengubah pesan masuk menjadi objek dan memeriksa kolom wajib.
- *
- * Kunci payload yang didukung:
- * - device_id atau node_id
- * - temperature_c
- * - ph_value atau ph
- * - water_level_cm
- * - timestamp atau sensor_timestamp (opsional)
- * - scenario_id (opsional; ID harus sudah ada di tabel test_scenarios)
- *
- * Sesuaikan nama kunci di sini apabila JSON dari ESP32 nanti memakai nama lain.
- */
 function parseSensorPayload(rawPayload) {
   let payload;
-
   try {
-    if (Buffer.isBuffer(rawPayload)) {
-      payload = JSON.parse(rawPayload.toString('utf8'));
-    } else if (typeof rawPayload === 'string') {
-      payload = JSON.parse(rawPayload);
-    } else {
-      // Pada endpoint HTTP, express.json() biasanya sudah mengubah JSON menjadi objek.
-      payload = rawPayload;
-    }
-  } catch (_error) {
-    throw createInputError('Payload yang diterima bukan JSON yang valid.');
+    payload = Buffer.isBuffer(rawPayload)
+      ? JSON.parse(rawPayload.toString('utf8'))
+      : (typeof rawPayload === 'string' ? JSON.parse(rawPayload) : rawPayload);
+  } catch (_) {
+    throw inputError('Payload bukan JSON yang valid.');
   }
-
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-    throw createInputError('Payload harus berupa objek JSON.');
+    throw inputError('Payload harus berupa objek JSON.');
   }
 
-  // Baca ID perangkat. Gunakan salah satu nama kunci ini dari ESP32.
   const deviceId = payload.device_id ?? payload.node_id;
   const temperature = payload.temperature_c;
   const phValue = payload.ph_value ?? payload.ph;
-  const waterLevel = payload.water_level_cm;
+  const waterCm = payload.water_level_cm ?? null;
+  const waterPct = payload.water_level_pct ?? null;
 
-  if (typeof deviceId !== 'string' || deviceId.trim() === '') {
-    throw createInputError('Kunci device_id atau node_id harus diisi.');
+  if (typeof deviceId !== 'string' || !deviceId.trim()) {
+    throw inputError('device_id atau node_id harus terisi.');
   }
-  if (!Number.isFinite(temperature)) {
-    throw createInputError('temperature_c harus berupa angka.');
+  if (typeof temperature !== 'number' || !Number.isFinite(temperature)) {
+    throw inputError('temperature_c harus berupa angka.');
   }
-  if (!Number.isFinite(phValue)) {
-    throw createInputError('ph_value atau ph harus berupa angka.');
+  if (typeof phValue !== 'number' || !Number.isFinite(phValue) || phValue < 0 || phValue > 14) {
+    throw inputError('ph_value atau ph harus berupa angka 0 sampai 14.');
   }
-  if (!Number.isFinite(waterLevel)) {
-    throw createInputError('water_level_cm harus berupa angka.');
+  if (waterCm === null && waterPct === null) {
+    throw inputError('Isi water_level_cm atau water_level_pct.');
+  }
+  if (waterCm !== null && (typeof waterCm !== 'number' || !Number.isFinite(waterCm) || waterCm < 0)) {
+    throw inputError('water_level_cm harus angka nonnegatif.');
+  }
+  if (waterPct !== null && (typeof waterPct !== 'number' || !Number.isFinite(waterPct) || waterPct < 0 || waterPct > 100)) {
+    throw inputError('water_level_pct harus angka dari 0 sampai 100.');
   }
 
-  // Timestamp dari sensor bersifat opsional. Jika tersedia, pastikan formatnya valid.
-  const rawTimestamp = payload.timestamp ?? payload.sensor_timestamp ?? null;
+  const inputTimestamp = payload.timestamp ?? payload.sensor_timestamp ?? null;
   let sensorTimestamp = null;
-  if (rawTimestamp !== null && rawTimestamp !== '') {
-    sensorTimestamp = new Date(rawTimestamp);
+  if (inputTimestamp !== null && inputTimestamp !== '') {
+    sensorTimestamp = new Date(inputTimestamp);
     if (Number.isNaN(sensorTimestamp.getTime())) {
-      throw createInputError('timestamp atau sensor_timestamp bukan waktu yang valid.');
+      throw inputError('Timestamp sensor tidak valid.');
     }
   }
 
-  // scenario_id opsional; jangan kirim ID sebelum skenario dibuat di database.
   let scenarioId = null;
   if (payload.scenario_id !== undefined && payload.scenario_id !== null && payload.scenario_id !== '') {
     scenarioId = Number(payload.scenario_id);
     if (!Number.isSafeInteger(scenarioId) || scenarioId < 1) {
-      throw createInputError('scenario_id harus berupa ID bilangan bulat positif.');
+      throw inputError('scenario_id harus berupa bilangan bulat positif.');
     }
   }
 
   return {
-    deviceId: deviceId.trim(),
-    temperature,
-    phValue,
-    waterLevel,
-    sensorTimestamp,
-    scenarioId,
-    // Simpan payload asli dalam kolom JSONB untuk kebutuhan audit/penelusuran.
-    rawPayload: payload
+    deviceId: deviceId.trim(), temperature, phValue, waterCm, waterPct,
+    sensorTimestamp, scenarioId, rawPayload: payload
   };
 }
 
 async function saveSensorReading(rawPayload, protocol) {
   if (!ALLOWED_PROTOCOLS.has(protocol)) {
-    throw new Error('Protokol penerimaan belum didukung oleh backend.');
+    throw inputError('Protokol penerimaan tidak didukung.');
   }
-
-  const data = parseSensorPayload(rawPayload);
-
-  // Parameter SQL ($1, $2, ...) menjaga nilai data terpisah dari teks query.
-  // Kolom dan urutan parameter harus disesuaikan jika skema database diubah.
-  const query = `
-    INSERT INTO sensor_readings (
-      device_id,
-      temperature_c,
-      ph_value,
-      water_level_cm,
-      sensor_timestamp,
-      protocol,
-      scenario_id,
-      raw_payload
-    )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
-    RETURNING id, received_at
-  `;
-
-  const values = [
-    data.deviceId,
-    data.temperature,
-    data.phValue,
-    data.waterLevel,
-    data.sensorTimestamp,
-    protocol,
-    data.scenarioId,
-    JSON.stringify(data.rawPayload)
-  ];
-
-  const result = await db.query(query, values);
+  const d = parseSensorPayload(rawPayload);
+  const sql = `
+    INSERT INTO public.sensor_readings (
+      device_id, temperature_c, ph_value, water_level_cm, water_level_pct,
+      sensor_timestamp, protocol, scenario_id, raw_payload
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)
+    RETURNING id, received_at`;
+  const result = await db.query(sql, [
+    d.deviceId, d.temperature, d.phValue, d.waterCm, d.waterPct,
+    d.sensorTimestamp, protocol, d.scenarioId, JSON.stringify(d.rawPayload)
+  ]);
   return result.rows[0];
 }
 
 async function getSensorReadings(limit = 100) {
-  const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 100, 1), 500);
-
-  const result = await db.query(
-    `SELECT
-       id, device_id, temperature_c, ph_value, water_level_cm,
-       sensor_timestamp, received_at, protocol, scenario_id
-     FROM sensor_readings
-     ORDER BY received_at DESC
-     LIMIT $1`,
-    [safeLimit]
-  );
-
+  const n = Number.parseInt(limit, 10);
+  const safeLimit = Number.isFinite(n) ? Math.min(Math.max(n, 1), 500) : 100;
+  const result = await db.query(`
+    SELECT id, device_id, temperature_c, ph_value,
+           water_level_cm, water_level_pct, sensor_timestamp, received_at,
+           protocol, scenario_id, source_file, boot_id, message_seq, data_origin
+    FROM public.sensor_readings
+    ORDER BY COALESCE(sensor_timestamp, received_at) DESC, id DESC
+    LIMIT $1`, [safeLimit]);
   return result.rows;
 }
 
-module.exports = {
-  parseSensorPayload,
-  saveSensorReading,
-  getSensorReadings
-};
+/**
+ * Penelusuran riwayat sensor menggunakan filter sebelum LIMIT/OFFSET.
+ * Tidak mengubah data, query baca saja; fungsi getSensorReadings lama tetap tersedia.
+ */
+async function listSensorReadings(options = {}) {
+  const protocol = String(options.protocol ?? '').trim();
+  const search = String(options.search ?? '').trim();
+  const page = Number(options.page ?? 1);
+  const pageSize = Number(options.pageSize ?? 25);
+
+  if (protocol && !ALLOWED_PROTOCOLS.has(protocol)) {
+    throw inputError('Filter protokol harus MQTT, HTTP, atau WebSocket.');
+  }
+  if (search.length > 120) {
+    throw inputError('Kata pencarian maksimal 120 karakter.');
+  }
+  if (!Number.isSafeInteger(page) || page < 1 || page > 100000) {
+    throw inputError('Nomor halaman tidak valid.');
+  }
+  if (![25, 50].includes(pageSize)) {
+    throw inputError('Ukuran halaman harus 25 atau 50.');
+  }
+
+  const conditions = [];
+  const filterValues = [];
+  if (protocol) {
+    filterValues.push(protocol);
+    conditions.push(`protocol = $${filterValues.length}`);
+  }
+  if (search) {
+    filterValues.push(search);
+    const n = filterValues.length;
+    // STRPOS memastikan teks pencarian diperlakukan secara harfiah,
+    // bukan wildcard LIKE atau fragmen SQL.
+    conditions.push(`(
+      STRPOS(LOWER(COALESCE(device_id, '')), LOWER($${n})) > 0
+      OR STRPOS(LOWER(COALESCE(source_file, '')), LOWER($${n})) > 0
+    )`);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const totalResult = await db.query(
+    `SELECT COUNT(*)::BIGINT AS total FROM public.sensor_readings ${where}`,
+    filterValues
+  );
+  const total = Number(totalResult.rows[0]?.total || 0);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const offset = (page - 1) * pageSize;
+  const pageValues = [...filterValues, pageSize, offset];
+  const limitParam = filterValues.length + 1;
+  const offsetParam = filterValues.length + 2;
+  const result = await db.query(`
+    SELECT id, device_id, temperature_c, ph_value,
+           water_level_cm, water_level_pct, sensor_timestamp, received_at,
+           protocol, scenario_id, source_file, boot_id, message_seq, data_origin
+    FROM public.sensor_readings
+    ${where}
+    ORDER BY COALESCE(sensor_timestamp, received_at) DESC, id DESC
+    LIMIT $${limitParam} OFFSET $${offsetParam}
+  `, pageValues);
+
+  return {
+    data: result.rows,
+    pagination: {
+      page, pageSize, total, totalPages,
+      hasPrevious: page > 1,
+      hasNext: page < totalPages
+    }
+  };
+}
+
+module.exports = { parseSensorPayload, saveSensorReading, getSensorReadings, listSensorReadings };

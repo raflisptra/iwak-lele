@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SiLele</title>
+<title>SiLele IoT — Monitoring & Analisis Jaringan</title>
 <meta name="description" content="Dashboard monitoring suhu, pH, dan ketinggian air kolam lele berbasis IoT (ESP32 + MQTT/HTTP/WebSocket) dengan ApexCharts. PBL PNJ." />
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="/css/analysis-dashboard.css?v=12">
+<!-- Lenis official stylesheet for correct native scrolling behavior -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('silele-theme')||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -14,7 +17,8 @@
 
 <!-- ===== LOGIN OVERLAY (sesuai proposal 6.1.2: auth username & password) ===== -->
 <div id="loginOverlay" class="login-overlay">
-  <div class="login-card">
+  <div class="login-card" data-motion-login>
+      <div class="login-kicker"><span class="live-pulse"></span> SISTEM MONITORING TERINTEGRASI</div>
     <div style="text-align: center;" class="login-logo"><i class="fa-solid fa-fish"></i> SiLele<span>IoT</span></div>
     <label>Username</label>
     <input type="text" id="loginUser" placeholder="admin" autocomplete="username" />
@@ -29,33 +33,25 @@
   <!-- ===== SIDEBAR ===== -->
   <aside class="sidebar" id="sidebar">
     <div class="brand"><i class="fa-solid fa-fish"></i> SiLele<span>IoT</span></div>
+    <div class="sidebar-caption">INTELLIGENT MONITORING SYSTEM</div>
     <nav>
       <button class="nav-btn active" data-target="section-dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
       <button class="nav-btn" data-target="section-qos"><i class="fa-solid fa-chart-column"></i> Perbandingan QoS</button>
       <button class="nav-btn" data-target="section-skenario"><i class="fa-solid fa-network-wired"></i> Skenario Uji</button>
       <button class="nav-btn" data-target="section-log"><i class="fa-solid fa-table-list"></i> Log Data</button>
+      <button class="nav-btn" data-target="section-pcap"><i class="fa-solid fa-folder-open"></i> Arsip PCAPNG</button>
     </nav>
-    <div class="side-box">
-      <h4>Status Protokol</h4>
-      <div class="proto-row"><span class="dot ok" id="dot-mqtt"></span> MQTT <small>192.168.0.21</small><b id="proto-mqtt">ON</b></div>
-      <div class="proto-row"><span class="dot ok" id="dot-http"></span> HTTP <small>192.168.0.22</small><b id="proto-http">ON</b></div>
-      <div class="proto-row"><span class="dot ok" id="dot-ws"></span> WS <small>192.168.0.23</small><b id="proto-ws">ON</b></div>
-      <div class="proto-toggle">
-        <label><input type="checkbox" id="sim-mqtt" checked /> MQTT</label>
-        <label><input type="checkbox" id="sim-http" checked /> HTTP</label>
-        <label><input type="checkbox" id="sim-ws" checked /> WS</label>
-      </div>
-    </div>
     <button id="btnLogout" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
   </aside>
   <div id="sideOverlay" class="side-overlay"></div>
 
   <!-- ===== MAIN ===== -->
   <main class="main">
-    <header class="topbar">
+    <header class="topbar" data-reveal>
       <button id="btnMenu" class="btn-menu" aria-label="Buka menu navigasi"><i class="fa-solid fa-bars"></i></button>
       <div class="top-title">
-        <h1 id="pageTitle">Dashboard Monitoring Kolam</h1>
+        <div class="top-eyebrow">PLATFORM MONITORING KOLAM LELE <span class="eyebrow-line"></span> PBL 2026</div>
+        <h1 id="pageTitle" data-word-title>Dashboard Monitoring Kolam</h1>
       </div>
       <div class="top-right">
         <button id="btnTheme" class="btn btn-theme" title="Ganti mode gelap / terang"><i class="fa-solid fa-moon" id="themeIcon"></i> <span id="themeLabel">Gelap</span></button>
@@ -83,8 +79,18 @@
       - Saat sensor sudah terpasang: Anda TIDAK perlu edit HTML ini,
         cukup isi BAGIAN 0 + BAGIAN 8 + BAGIAN 9 di js/app.js
     -->
-    <section id="section-dashboard" class="section active">
+    <section id="section-dashboard" class="section active" aria-label="Dashboard Monitoring Kolam">
+      <div class="hero-banner" data-motion-card>
+        <div class="hero-copy">
+          <span class="hero-overline"><span class="live-pulse"></span> SILele / MONITORING & RESEARCH</span>
+          <h2 class="hero-title" data-word-title>Memahami kualitas air dan performa jaringan.</h2>
+          <p>Monitoring suhu, pH, dan ketinggian air, disertai perbandingan komunikasi MQTT, HTTP, dan WebSocket pada kondisi jaringan terkontrol.</p>
+          <div class="hero-tags"><span><i class="fa-solid fa-microchip"></i> ESP32-WROOM-32</span><span><i class="fa-solid fa-database"></i> PostgreSQL</span><span><i class="fa-solid fa-chart-line"></i> QoS</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><i class="fa-solid fa-water hero-wave"></i><div class="hero-art-caption">DATA-DRIVEN AQUACULTURE</div></div>
+      </div>
       <!-- SLOT KARTU NILAI TERKINI: dikosongkan, tampil "--" sampai sensor terpasang -->
+      <div class="section-intro" data-reveal><div><div class="section-kicker">01 / PEMANTAUAN</div><h2 data-word-title>Parameter air terkini</h2></div><span class="section-side-note">Pembaruan mengikuti data sensor aktual</span></div>
       <div class="cards">
         <div class="card">
           <div class="card-head"><i class="fa-solid fa-temperature-half c-suhu"></i> Suhu Air <span class="badge" id="badgeSuhu">DS18B20 • D4</span></div>
@@ -133,6 +139,7 @@
         - #chartLevel -> sama
         Jangan isi manual di HTML. Cukup isi data sensor di js/app.js.
       -->
+      <div class="section-intro compact" data-reveal><div><div class="section-kicker">02 / ANALITIK</div><h2 data-word-title>Tren pembacaan sensor</h2></div><span class="section-side-note">Data grafik kosong hingga ESP32 mengirim</span></div>
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head">
@@ -178,45 +185,342 @@
     </section>
 
     <!-- ============ SECTION: QOS ============ -->
-    <!--
-      TODO - SLOT DATA QoS (hasil Wireshark/PCAP):
-      - Tabel + 5 grafik QoS di bawah dikosongkan (tampil "-").
-      - Cara isi: buka js/app.js → BAGIAN 5 (DATA_QOS), isi angka delay/jitter/loss/dst
-        per skenario pada subbab 6.10 setelah pengujian selesai.
-      - HTML ini tidak perlu diedit.
-    -->
+    <!-- Bagian QoS ini menggunakan CSV gabungan; slot lama dari app.js tidak dijadikan hasil. -->
     <section id="section-qos" class="section">
-      <div class="panel">
-        <div class="panel-head">
-          <h3><i class="fa-solid fa-chart-column"></i> Perbandingan QoS MQTT vs HTTP vs WebSocket (Acuan TIPHON)</h3>
+
+<!-- ============================================ -->
+<!-- HASIL ANALISIS TRAFIK WIRESHARK DARI PYTHON -->
+<!-- ============================================ -->
+
+<div class="panel analysis-panel" id="analisisCsvPanel">
+
+  <div class="panel-head">
+    <h3>
+      <i class="fa-solid fa-chart-line"></i>
+      Hasil Analisis Gabungan Wireshark
+    </h3>
+
+    <button
+      type="button"
+      class="btn btn-ghost"
+      id="analysisReload">
+      Muat ulang CSV
+    </button>
+  </div>
+
+  <!-- STATUS PEMBACAAN API -->
+  <p
+    class="analysis-status"
+    id="analysisStatus"
+    role="status">
+    Memuat hasil analisis CSV…
+  </p>
+
+  <!-- RINGKASAN DATA -->
+  <div class="analysis-stats">
+
+    <div>
+      <small>File PCAPNG</small>
+      <strong id="analysisFileCount">—</strong>
+    </div>
+
+    <div>
+      <small>Baris protokol</small>
+      <strong id="analysisRowCount">—</strong>
+    </div>
+
+    <div>
+      <small>Pesan JSON terbaca</small>
+      <strong id="analysisMessageCount">—</strong>
+    </div>
+
+  </div>
+
+  <!-- FILTER ANALISIS -->
+  <div class="analysis-filters">
+
+    <label>
+      Kondisi jaringan
+
+      <select id="analysisCategory">
+        <option value="">Semua kondisi</option>
+        <option value="baseline">Baseline</option>
+        <option value="latency">Latency</option>
+        <option value="packetloss">Packet loss</option>
+        <option value="bandwidth">Bandwidth limitation</option>
+      </select>
+    </label>
+
+    <label>
+      AES
+
+      <select id="analysisAes">
+        <option value="">Semua</option>
+        <option value="AES">AES</option>
+        <option value="tanpa AES">Tanpa AES</option>
+        <option value="tidak diketahui">
+          Belum dikonfirmasi
+        </option>
+      </select>
+    </label>
+
+    <label>
+      Protokol
+
+      <select id="analysisProtocol">
+        <option value="">Semua</option>
+        <option value="MQTT">MQTT</option>
+        <option value="HTTP">HTTP</option>
+        <option value="WebSocket">WebSocket</option>
+      </select>
+    </label>
+
+    <label>
+      Skenario untuk grafik
+
+      <select id="analysisScenario">
+        <option value="">Menunggu data...</option>
+      </select>
+    </label>
+
+  </div>
+
+  <!-- GRAFIK PERBANDINGAN -->
+  <h4>
+    Perbandingan metrik komunikasi per protokol
+  </h4>
+  <p class="muted">Pilih skenario dan jenis metrik. Klik kartu MQTT, HTTP, atau WebSocket untuk memfilter tabel tanpa mengubah data CSV.</p>
+
+  <div
+    id="analysisThroughputChart"
+    class="analysis-chart"
+    aria-label="Grafik interaktif perbandingan trafik MQTT HTTP dan WebSocket">
+  </div>
+
+  <p class="muted">
+    Trafik frame dan payload TCP memakai cakupan dua arah; throughput uplink memakai arah ESP32 ke server.
+    RTT, retransmission, dan respons HTTP merupakan metrik tambahan yang berbeda dari QoS TIPHON.
+    Metrik XLSM baru memakai jendela 600 detik; estimasi/proxy bukan hasil QoS TIPHON aktual.
+    Metrik yang tidak tersedia ditampilkan sebagai tanda pisah.
+  </p>
+
+  <!-- TABEL HASIL ANALISIS -->
+  <div class="qos-table-wrap">
+
+    <table class="qos-table analysis-table">
+
+      <thead>
+        <tr>
+          <th>File skenario</th>
+          <th>Kondisi disetel</th>
+          <th>AES</th>
+          <th>Protokol</th>
+          <th>Frame TCP</th>
+          <th>Trafik frame 2 arah (kbps)</th>
+          <th>Payload TCP 2 arah (kbps)</th>
+          <th>Throughput uplink (kbps)</th>
+          <th>TCP ACK RTT (ms)</th>
+          <th>Retransmission TCP (segmen)</th>
+          <th>Respons HTTP (ms)</th>
+          <th>Pesan JSON</th>
+          <th>Nomor pesan tidak teramati</th>
+          <th>Goodput sensor (estimasi, kbps)</th>
+          <th>Interval frame (proxy, ms)</th>
+          <th>Variasi interval (proxy, ms)</th>
+          <th>Defisit pesan nominal (%, bukan loss)</th>
+          <th>Status data terbaru</th>
+          <th>Status / validasi</th>
+          <th>Detail 29 kolom</th>
+        </tr>
+      </thead>
+
+      <tbody id="analysisTableBody">
+        <tr>
+          <td colspan="20">
+            Menunggu respons API…
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="analysis-pagination">
+
+    <span id="analysisShowing">—</span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        id="analysisPrev">
+        Sebelumnya
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-ghost"
+        id="analysisNext">
+        Berikutnya
+      </button>
+    </div>
+
+  </div>
+
+  <p class="muted">
+    *Celah <code>seq</code> adalah nomor urut pesan
+    yang tidak teramati pada rentang rekaman,
+    bukan packet loss aktual.
+
+    Delay satu arah, jitter TIPHON, packet loss aktual, goodput aplikasi yang tervalidasi, dan overhead aplikasi belum terukur; angka goodput sensor XLSM berstatus estimasi.
+    Respons HTTP hanya untuk transaksi HTTP yang memiliki bukti pengukuran.
+  </p>
+
+</div>
+
+      <div class="section-intro" data-reveal>
+        <div><div class="section-kicker">03 / KOMUNIKASI</div><h2 data-word-title>Analisis kualitas layanan</h2></div>
+        <span class="section-side-note">Hasil observasi MQTT · HTTP · WebSocket</span>
+      </div>
+      <div class="panel qos-evidence-panel">
+        <div class="panel-head qos-evidence-head">
           <div>
-            <label for="scenarioSelect">Skenario: </label>
-            <select id="scenarioSelect"></select>
+            <h3><i class="fa-solid fa-chart-column"></i> Perbandingan protokol berdasarkan hasil PCAPNG</h3>
+            <p class="muted">Menggunakan data terukur dari <code>/api/analysis/combined</code>, disatukan berdasarkan skenario, AES, dan protokol.</p>
           </div>
+          <label for="scenarioSelect">Rekaman pengujian:
+            <select id="scenarioSelect" aria-label="Pilih rekaman PCAPNG"></select>
+          </label>
         </div>
-        <p class="muted">Delay, jitter, packet loss dinilai dengan kategori TIPHON. Throughput sebagai metrik pendukung. Response time, goodput, overhead sebagai metrik efisiensi (proposal 6.7). <b>Slot masih kosong</b> — isi angka hasil Wireshark/PCAP di <code>js/app.js → BAGIAN 5 (DATA_QOS)</code>.</p>
-        <!-- SLOT-9: TABEL QoS | diisi via js/app.js -> renderQosTable() dari DATA_QOS -->
-        <div class="qos-table-wrap"><table class="qos-table" id="qosTable"></table></div>
+        <div class="qos-evidence-status" id="qosDataStatus" role="status" aria-live="polite">
+          Menghubungkan CSV gabungan ke tabel yang sudah ada…
+        </div>
+        <div class="qos-evidence-strip" id="qosEvidenceMeta" aria-label="Informasi skenario yang dipilih"></div>
+        <div class="qos-table-wrap"><table class="qos-table qos-evidence-table" id="qosTable"></table></div>
+        <p class="muted qos-evidence-footnote"><strong>Catatan metodologi:</strong> Trafik frame dua arah berbeda dengan throughput uplink. TCP ACK RTT dan proxy interval tidak sama dengan delay/jitter TIPHON; retransmission dan defisit pesan nominal bukan packet loss aktual. Baris tanpa pasangan Excel dan anomali audit ditandai secara eksplisit.</p>
       </div>
-      <div class="grid-2">
-        <div class="panel"><div class="panel-head"><h3>Delay (ms) per Skenario</h3></div><div id="chartQosDelay"></div></div>
-        <div class="panel"><div class="panel-head"><h3>Jitter (ms) per Skenario</h3></div><div id="chartQosJitter"></div></div>
+      <div class="panel qos-evidence-graph-panel">
+        <div class="panel-head qos-merged-chart-head"><h3><i class="fa-solid fa-chart-bar"></i> Grafik metrik per protokol</h3>
+          <label for="qosMetricSelect">Metrik yang ditampilkan
+            <select id="qosMetricSelect" aria-label="Pilih metrik grafik analisis QoS"></select>
+          </label>
+        </div>
+        <p class="muted" id="qosMetricDescription">Metrik dari kedua sumber analisis. Metrik terbaru yang berlabel proxy/estimasi tidak disamakan dengan nilai QoS aktual.</p>
+        <div id="qosObservedChart" class="qos-observed-chart" aria-label="Grafik trafik teramati MQTT HTTP dan WebSocket"></div>
+        <div id="chartQosThroughput" class="qos-unused-apex" aria-hidden="true"></div>
       </div>
-      <div class="grid-2">
-        <div class="panel"><div class="panel-head"><h3>Packet Loss (%)</h3></div><div id="chartQosLoss"></div></div>
-        <div class="panel"><div class="panel-head"><h3>Throughput (kbps)</h3></div><div id="chartQosThroughput"></div></div>
+      <!-- Lima panel lama dialihkan ke metrik pendukung teramati/estimasi. -->
+      <div class="grid-2 qos-support-panels">
+        <div class="panel qos-support-card">
+          <div class="panel-head qos-support-head">
+            <h3>TCP RTT teramati (ms)</h3>
+            <label for="supportRttMetric" class="qos-support-picker">Sumber waktu
+              <select id="supportRttMetric" data-support-metric="rtt">
+                <option value="rtt_ms">TCP ACK RTT (Excel audit)</option>
+                <option value="latest_rtt_proxy_ms">RTT server (proxy, XLSM)</option>
+              </select>
+            </label>
+          </div>
+          <p class="qos-support-note" id="supportRttNote">TCP ACK RTT adalah waktu bolak-balik pada TCP, bukan delay satu arah TIPHON.</p>
+          <div id="supportRttChart" class="qos-support-chart" aria-live="polite">Menunggu data rekaman…</div>
+          <div id="chartQosDelay" class="qos-unused-apex" aria-hidden="true"></div>
+        </div>
+        <div class="panel qos-support-card">
+          <div class="panel-head qos-support-head">
+            <h3>Variasi interval frame (proxy)</h3>
+            <label for="supportVariationMetric" class="qos-support-picker">Ringkasan interval
+              <select id="supportVariationMetric" data-support-metric="variation">
+                <option value="latest_variation_proxy_ms">Variasi interval (ms)</option>
+                <option value="latest_variation_p95_ms">Variasi interval P95 (ms)</option>
+              </select>
+            </label>
+          </div>
+          <p class="qos-support-note" id="supportVariationNote">Variasi selang antarframe dari XLSM; bukan jitter delay satu arah.</p>
+          <div id="supportVariationChart" class="qos-support-chart" aria-live="polite">Menunggu data rekaman…</div>
+          <div id="chartQosJitter" class="qos-unused-apex" aria-hidden="true"></div>
+        </div>
       </div>
-      <div class="panel"><div class="panel-head"><h3>Efisiensi: Response Time / Goodput / Overhead (kondisi terpilih)</h3></div><div id="chartEfficiency"></div></div>
+      <div class="grid-2 qos-support-panels">
+        <div class="panel qos-support-card">
+          <div class="panel-head qos-support-head">
+            <h3>Indikator gangguan komunikasi</h3>
+            <label for="supportLossMetric" class="qos-support-picker">Indikator
+              <select id="supportLossMetric" data-support-metric="loss">
+                <option value="latest_retrans_uplink">Retransmission TCP uplink</option>
+                <option value="retrans_segm">Retransmission TCP (Excel audit)</option>
+                <option value="latest_nominal_deficit_pct">Defisit pesan nominal (%)</option>
+              </select>
+            </label>
+          </div>
+          <p class="qos-support-note" id="supportLossNote">Retransmission dan defisit nominal bukan packet loss aktual.</p>
+          <div id="supportLossChart" class="qos-support-chart" aria-live="polite">Menunggu data rekaman…</div>
+          <div id="chartQosLoss" class="qos-unused-apex" aria-hidden="true"></div>
+        </div>
+        <div class="panel qos-support-card">
+          <div class="panel-head"><h3>Ketersediaan bukti per rekaman</h3></div>
+          <p class="qos-support-note">Jumlah protokol dengan metrik pendukung tersedia pada rekaman yang dipilih, bukan kategori TIPHON.</p>
+          <div id="supportCoverage" class="qos-support-coverage" aria-live="polite">Menunggu data rekaman…</div>
+          <p class="qos-support-tip">Status QoS TIPHON: <strong>belum dapat dikategorikan</strong> sebelum delay satu arah, jitter delay, dan packet loss aktual tervalidasi.</p>
+        </div>
+      </div>
+      <div class="panel qos-support-card qos-support-efficiency">
+        <div class="panel-head qos-support-head">
+          <h3>Efisiensi &amp; respons — metrik pendukung</h3>
+          <label for="supportEfficiencyMetric" class="qos-support-picker">Metrik
+            <select id="supportEfficiencyMetric" data-support-metric="efficiency">
+              <option value="latest_goodput_sensor_est_kbps">Goodput sensor (estimasi)</option>
+              <option value="latest_overhead_sensor_est_pct">Overhead wire/sensor (estimasi)</option>
+              <option value="http_response_ms">Waktu respons HTTP (Excel audit)</option>
+              <option value="latest_response_proxy_ms">Respons server (proxy, XLSM)</option>
+            </select>
+          </label>
+        </div>
+        <p class="qos-support-note" id="supportEfficiencyNote">Estimasi goodput sensor bukan goodput aplikasi terverifikasi; overhead wire bukan overhead protokol aplikasi.</p>
+        <div id="supportEfficiencyChart" class="qos-support-chart" aria-live="polite">Menunggu data rekaman…</div>
+        <div id="chartEfficiency" class="qos-unused-apex" aria-hidden="true"></div>
+      </div>
     </section>
 
     <!-- ============ SECTION: SKENARIO ============ -->
     <section id="section-skenario" class="section">
-      <div class="panel">
-        <div class="panel-head"><h3><i class="fa-solid fa-network-wired"></i> Skenario Pengujian</h3></div>
-        <div class="qos-table-wrap"><table class="qos-table">
-          <thead><tr><th>No. pada Proposal</th><th>Kelompok Skenario</th><th>Kondisi</th><th>Parameter Rekayasa</th><th>AES</th><th>Protokol yang Diuji</th><th>Status Hasil PCAP</th></tr></thead>
-          <tbody id="scenarioTable"></tbody>
+      <div class="section-intro" data-reveal>
+        <div><div class="section-kicker">04 / EKSPERIMEN</div><h2 data-word-title>Skenario uji dan status rekaman</h2></div>
+        <span class="section-side-note">Rancangan proposal · Bukti PCAPNG · Analisis protokol</span>
+      </div>
+      <div class="panel scenario-evidence-panel" id="scenarioEvidencePanel">
+        <div class="panel-head"><div>
+          <h3><i class="fa-solid fa-network-wired"></i> Skenario Pengujian</h3>
+          <p class="muted">Menampilkan rancangan pada proposal beserta ketersediaan rekaman dari <code>/api/analysis/combined</code>. Status rekaman <strong>bukan</strong> hasil kelulusan QoS.</p>
+        </div><button type="button" id="scenarioRefresh" class="scenario-refresh-btn"><i class="fa-solid fa-rotate"></i> Perbarui data</button></div>
+        <div class="scenario-overview" aria-label="Ringkasan skenario">
+          <div class="scenario-overview-item"><span>Rancangan proposal</span><strong id="scenarioPlanned">62</strong><small>kombinasi pengujian</small></div>
+          <div class="scenario-overview-item"><span>Rekaman di dataset</span><strong id="scenarioFiles">—</strong><small>nama PCAPNG berbeda</small></div>
+          <div class="scenario-overview-item"><span>Hasil per protokol</span><strong id="scenarioResults">—</strong><small>kelompok file × protokol</small></div>
+          <div class="scenario-overview-item"><span>CSV paket kosong</span><strong id="scenarioEmptyCsv">—</strong><small>kombinasi yang perlu dicek</small></div>
+        </div>
+        <div class="scenario-filter-bar" aria-label="Filter skenario">
+          <label for="scenarioSearch">Cari skenario atau file
+            <input id="scenarioSearch" type="search" placeholder="Contoh: latency 100, baseline, bandwidth..." autocomplete="off" />
+          </label>
+          <label for="scenarioCondition">Kondisi jaringan
+            <select id="scenarioCondition"><option value="">Semua kondisi</option><option value="baseline">Baseline</option><option value="latency">Latency</option><option value="packetloss">Packet loss</option><option value="bandwidth">Bandwidth limitation</option></select>
+          </label>
+          <label for="scenarioAes">AES
+            <select id="scenarioAes"><option value="">Semua</option><option value="AES_OFF">OFF</option><option value="AES_ON">ON</option></select>
+          </label>
+          <label for="scenarioArchiveStatus">Status data
+            <select id="scenarioArchiveStatus"><option value="">Semua status</option><option value="tersedia">Rekaman terdata</option><option value="audit">Perlu verifikasi</option><option value="kosong">CSV paket kosong</option><option value="tambahan">Di luar proposal</option><option value="tidak_ada">Belum ada rekaman</option></select>
+          </label>
+          <button type="button" id="scenarioReset" class="scenario-reset-btn">Reset filter</button>
+        </div>
+        <p id="scenarioLoadStatus" class="scenario-load-status" role="status" aria-live="polite">Memeriksa daftar skenario dari API…</p>
+        <div class="qos-table-wrap scenario-table-wrap"><table class="qos-table scenario-data-table">
+          <thead><tr><th>No. proposal</th><th>Kelompok</th><th>Kondisi jaringan</th><th>Parameter rekayasa (setelan)</th><th>AES</th><th>File PCAPNG</th><th>Analisis protokol</th><th>Catatan / validasi</th><th>Aksi</th></tr></thead>
+          <tbody id="scenarioTable"><tr><td colspan="9">Menunggu hasil dari API…</td></tr></tbody>
         </table></div>
+        <p class="scenario-method-note">* <b>Rekaman terdata</b> berarti nama file ditemukan pada CSV gabungan, bukan bukti seluruh paket tertangkap atau metrik QoS TIPHON lulus. <b>Perlu verifikasi</b> mencakup penamaan AES, anomali audit, atau kombinasi paket kosong. Skenario bandwidth 256 Kbps AES ditandai sebagai tambahan di luar 62 rancangan awal.</p>
         <h4>Topologi</h4>
         <pre class="topo">ESP32-MQTT(.21) ─┐
 ESP32-HTTP(.22) ─┼─ WiFi 2.4GHz ─ Router(.1) ─ Linux Gateway RPi(.10, tc/netem) ─ Server(.40: Mosquitto/HTTP/WS + DB + Web) ─ Smartphone
@@ -241,19 +545,66 @@ tc qdisc del dev eth0 root</pre>
     </section>
 
     <!-- ============ SECTION: LOG ============ -->
-    <!-- TODO - SLOT TABEL LOG: baris <tbody id="logBody"> dikosongkan.
-         Baris akan terisi otomatis oleh js/app.js BAGIAN 10 setiap ada data sensor masuk. -->
+    <!-- Tabel Log Data diisi dari API PostgreSQL, bukan dari data sensor simulasi. -->
     <section id="section-log" class="section">
+      <div class="section-intro" data-reveal><div><div class="section-kicker">05 / TELEMETRI</div><h2 data-word-title>Riwayat data sensor</h2></div><span class="section-side-note">Hanya data aktual, tanpa simulasi</span></div>
       <div class="panel">
         <div class="panel-head">
           <h3><i class="fa-solid fa-table-list"></i> Log Data Sensor Terakhir</h3>
-          <small id="logCount">0 baris — sensor belum terpasang</small>
+          <div class="log-head-actions">
+            <small id="logCount" aria-live="polite">Memuat data dari PostgreSQL…</small>
+            <button type="button" class="btn btn-ghost" id="logRefresh"><i class="fa-solid fa-arrows-rotate"></i> Muat ulang</button>
+          </div>
+        </div>
+        <div class="log-controls" aria-label="Filter riwayat sensor">
+          <label for="logProtocol">Protokol
+            <select id="logProtocol"><option value="">Semua protokol</option><option value="MQTT">MQTT</option><option value="HTTP">HTTP</option><option value="WebSocket">WebSocket</option></select>
+          </label>
+          <label for="logSearch">Cari node atau file PCAPNG
+            <input id="logSearch" type="search" maxlength="120" placeholder="Misalnya mqtt-01 atau baseline.pcapng" autocomplete="off" />
+          </label>
+          <label for="logPageSize">Baris per halaman
+            <select id="logPageSize"><option value="25">25 baris</option><option value="50">50 baris</option></select>
+          </label>
         </div>
         <div class="qos-table-wrap"><table class="qos-table" id="logTable">
-          <thead><tr><th>Waktu</th><th>Node</th><th>Protokol</th><th>Suhu (°C)</th><th>pH</th><th>Level (cm)</th><th>Status</th></tr></thead>
-          <!-- SLOT-10: BARIS LOG DATA | diisi via js/app.js -> tambahLog() -->
-          <tbody id="logBody"><tr><td colspan="7">Belum ada data — sensor belum terpasang / belum mengirim.</td></tr></tbody>
+          <thead><tr><th>Waktu sensor</th><th>Node</th><th>Protokol</th><th>Suhu (°C)</th><th>pH</th><th>Level air</th><th>Status / sumber data</th></tr></thead>
+          <!-- #logBody ditampilkan melalui fetch /api/sensor-readings -->
+          <tbody id="logBody"><tr><td colspan="7">Memuat riwayat sensor dari PostgreSQL…</td></tr></tbody>
         </table></div>
+        <div class="log-pagination">
+          <span id="logRange" class="muted" aria-live="polite">—</span>
+          <div class="log-page-actions">
+            <button type="button" class="btn btn-ghost" id="logPrev" disabled>← Sebelumnya</button>
+            <span id="logPage" class="muted">Halaman —</span>
+            <button type="button" class="btn btn-ghost" id="logNext" disabled>Berikutnya →</button>
+          </div>
+        </div>
+        <p class="muted log-note">Menampilkan riwayat PostgreSQL berdasarkan waktu sensor (WIB). Rekaman Wireshark merupakan data historis, bukan status ESP32 real-time. Nilai level 0% tetap asli dan belum diverifikasi kalibrasinya. Export CSV berlaku untuk halaman yang sedang ditampilkan.</p>
+      </div>
+    </section>
+
+
+    <!-- Arsip PCAPNG: hanya metadata nyata dari PostgreSQL melalui /api/pcaps. -->
+    <section id="section-pcap" class="section">
+      <div class="section-intro" data-reveal><div><div class="section-kicker">06 / DATA JARINGAN</div><h2 data-word-title>Arsip rekaman Wireshark</h2></div><span class="section-side-note">Metadata PCAPNG langsung dari PostgreSQL</span></div>
+      <div class="pcap-overview">
+        <div class="mini-stat" data-motion-card><span>Total berkas</span><strong id="pcapTotal">—</strong><small>PCAP / PCAPNG</small></div>
+        <div class="mini-stat" data-motion-card><span>Baseline</span><strong id="pcapBaseline">—</strong><small>Rekaman</small></div>
+        <div class="mini-stat" data-motion-card><span>Bandwidth</span><strong id="pcapBandwidth">—</strong><small>Rekaman</small></div>
+        <div class="mini-stat" data-motion-card><span>Latency</span><strong id="pcapLatency">—</strong><small>Rekaman</small></div>
+        <div class="mini-stat" data-motion-card><span>Packet loss</span><strong id="pcapLoss">—</strong><small>Rekaman</small></div>
+      </div>
+      <div class="panel pcap-panel" data-reveal>
+        <div class="panel-head"><div><h3><i class="fa-solid fa-folder-open"></i> Berkas hasil tangkapan</h3><p class="muted">Daftar file yang berhasil tersimpan di PostgreSQL. Belum merupakan nilai QoS.</p></div><button id="pcapRefresh" type="button" class="btn btn-ghost"><i class="fa-solid fa-arrows-rotate"></i> Muat ulang</button></div>
+        <div class="pcap-controls">
+          <label class="pcap-search"><i class="fa-solid fa-magnifying-glass"></i><input id="pcapSearch" type="search" placeholder="Cari nama file…" aria-label="Cari file PCAPNG" /></label>
+          <label class="pcap-filter-label" for="pcapCategory">Kategori <select id="pcapCategory"><option value="all">Semua</option><option value="baseline">Baseline</option><option value="bandwidth">Bandwidth</option><option value="latency">Latency</option><option value="packetloss">Packet loss</option></select></label>
+          <label class="pcap-filter-label" for="pcapAes">Enkripsi <select id="pcapAes"><option value="all">Semua</option><option value="aes">AES</option><option value="noaes">Tanpa AES</option></select></label>
+        </div>
+        <p id="pcapStatus" class="muted" role="status" aria-live="polite">Belum memuat metadata file…</p>
+        <div class="qos-table-wrap"><table class="qos-table pcap-table"><thead><tr><th>ID</th><th>Nama File</th><th>Ukuran (KB)</th><th>Ukuran tersimpan (KB)</th><th>Waktu impor</th></tr></thead><tbody id="pcapTableBody"><tr><td colspan="5">Menunggu koneksi API…</td></tr></tbody></table></div>
+        <div class="pcap-pagination"><span id="pcapShowing" class="muted">—</span><div><button id="pcapPrev" class="btn btn-ghost" type="button" disabled>← Sebelumnya</button><button id="pcapNext" class="btn btn-ghost" type="button" disabled>Berikutnya →</button></div></div>
       </div>
     </section>
 
@@ -261,6 +612,15 @@ tc qdisc del dev eth0 root</pre>
   </main>
 </div>
 
-<script src="js/app.js"></script>
+<!-- Animasi: GSAP + ScrollTrigger, Lenis dan Motion. Membutuhkan internet untuk CDN. -->
+
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="/js/analysis-dashboard.js?v=12"></script>
+<script defer src="js/pcap.js"></script>
+<script type="module" src="js/animations.js"></script>
+
 </body>
 </html>

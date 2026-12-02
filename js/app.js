@@ -37,6 +37,7 @@ document.getElementById('btnLogin').onclick = () => {
     loginOverlay.style.display = 'none';
     appLayout.style.display = 'flex';
     pushEvent('Login admin berhasil.', 'ok');
+    window.SiLeleAnimations?.onLogin?.();
   } else {
     document.getElementById('loginError').textContent = 'Username / password salah.';
   }
@@ -45,17 +46,23 @@ document.getElementById('btnLogout').onclick = () => {
   appLayout.style.display = 'none';
   loginOverlay.style.display = 'flex';
   document.getElementById('loginPass').value = '';
+  window.SiLeleAnimations?.onLogout?.();
 };
 document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btnLogin').click(); });
 
 // ---------- 2. NAVIGASI — tidak perlu diisi ----------
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.onclick = () => {
+    // BAGIAN 13: Jika Motion sudah siap, animasikan perpindahan section.
+    // Fallback mempertahankan navigasi lama saat CDN tidak tersedia.
+    if (window.SiLeleAnimations?.navigate) {
+      window.SiLeleAnimations.navigate(btn);
+      return;
+    }
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(btn.dataset.target).classList.add('active');
-    document.getElementById('pageTitle').textContent = btn.textContent.trim();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
   };
 });
@@ -239,11 +246,11 @@ const qosColors = ['#0e7c5b','#f59e0b','#0ea5e9'];
 function barChart(el, title, getVal){
   const c = new ApexCharts(document.querySelector(el), {
     chart:{type:'bar',height:280,toolbar:{show:true},animations:{enabled:false}},
-    series: protos.map(p=>({name:p, data: SCENARIOS.map(s=>getVal(s.id,p) ?? 0)})),
+    series: protos.map(p=>({name:p, data: SCENARIOS.map(s=>getVal(s.id,p))})),
     colors: qosColors, xaxis:{categories: SCENARIOS.map(s=>s.id)},
     plotOptions:{bar:{columnWidth:'55%',borderRadius:5}},
     dataLabels:{enabled:false}, legend:{position:'top'},
-    title:{text:title + ' (slot kosong = 0)', style:{fontSize:'13px'}}
+    title:{text:title + ' (menunggu hasil analisis)', style:{fontSize:'13px'}}
   });
   c.render(); return c;
 }
@@ -258,9 +265,9 @@ function renderEfficiency(sid){
   chEff = new ApexCharts(document.querySelector('#chartEfficiency'), {
     chart:{type:'bar',height:280,animations:{enabled:false}},
     series:[
-      {name:'Response time (ms)', data: protos.map(p=>d[p].r ?? 0)},
-      {name:'Goodput (kbps)', data: protos.map(p=>d[p].g ?? 0)},
-      {name:'Overhead (%)', data: protos.map(p=>d[p].o ?? 0)},
+      {name:'Response time (ms)', data: protos.map(p=>d[p].r)},
+      {name:'Goodput (kbps)', data: protos.map(p=>d[p].g)},
+      {name:'Overhead (%)', data: protos.map(p=>d[p].o)},
     ],
     colors:['#6366f1','#16a34a','#ef4444'],
     xaxis:{categories:protos}, plotOptions:{bar:{columnWidth:'50%',borderRadius:5}}, dataLabels:{enabled:false}
@@ -286,7 +293,7 @@ sel.value = SCENARIOS[0].id;
 renderQosTable(sel.value);
 renderEfficiency(sel.value);
 document.getElementById('scenarioTable').innerHTML = SCENARIOS.map(s=>
-  `<tr><td>${s.nomorProposal}</td><td>${s.kelompokLabel}</td><td><b>${s.nama}</b> <small>(${s.id})</small></td><td>${s.rekayasa}</td><td>${s.aesLabel}</td><td>${s.protokol}</td><td>Belum ada hasil PCAP</td></tr>`
+  `<tr><td>${s.nomorProposal}</td><td>${s.kelompokLabel}</td><td><b>${s.nama}</b> <small>(${s.id})</small></td><td>${s.rekayasa}</td><td>${s.aesLabel}</td><td>${s.protokol}</td><td>Hasil QoS belum dianalisis</td></tr>`
 ).join('');
 
 // =====================================================================
@@ -379,18 +386,11 @@ function pushEvent(msg, level){
   while(list.children.length > 12) list.lastChild.remove();
 }
 function tambahLog(r){
-  logRows.unshift(r); logRows = logRows.slice(0,60);
-  document.getElementById('logBody').innerHTML = logRows.map(x=>
-    `<tr><td>${x.t}</td><td>${x.node}</td><td>${x.proto}</td><td>${x.s}</td><td>${x.ph}</td><td>${x.lv}</td><td>${x.st}</td></tr>`).join('');
-  document.getElementById('logCount').textContent = `${logRows.length} baris (sumber: ESP32 via ${CONFIG.HTTP_ENDPOINT})`;
+  // Buffer khusus pembacaan saat aplikasi berjalan; bukan sumber tabel historis.
+  // Tabel #logBody hanya dibaca dari PostgreSQL melalui initSensorHistoryLog().
+  logRows.unshift(r);
+  logRows = logRows.slice(0, 60);
 }
-document.getElementById('btnExport').onclick = ()=>{
-  if(!logRows.length){ alert('Belum ada data untuk di-export (sensor belum terpasang).'); return; }
-  const csv = 'waktu,node,protokol,suhu_C,ph,level_cm,status\n' + logRows.map(r=>[r.t,r.node,r.proto,r.s,r.ph,r.lv,r.st].join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download = 'silele_log_'+Date.now()+'.csv'; a.click();
-};
 
 // =====================================================================
 // BAGIAN 9 — PILIH 1 CARA AMBIL DATA ★ [TODO - AKTIFKAN SALAH SATU DI SINI]
@@ -545,4 +545,197 @@ const GMAPS_EMBED = 'https://maps.google.com/maps?q=' + encodeURIComponent(QUERY
   window.addEventListener('resize', ()=>{
     if(window.innerWidth > 1100) close();
   });
+})();
+
+
+// =====================================================================
+// LOG DATA (PostgreSQL): server-side protocol/search/pagination.
+// Bagian ini TIDAK mengisi grafik sensor real-time atau mengubah database.
+// =====================================================================
+(function initSensorHistoryLog() {
+  const body = document.getElementById('logBody');
+  const count = document.getElementById('logCount');
+  const protocol = document.getElementById('logProtocol');
+  const search = document.getElementById('logSearch');
+  const pageSize = document.getElementById('logPageSize');
+  const prev = document.getElementById('logPrev');
+  const next = document.getElementById('logNext');
+  const pageLabel = document.getElementById('logPage');
+  const rangeLabel = document.getElementById('logRange');
+  const refresh = document.getElementById('logRefresh');
+  const exportButton = document.getElementById('btnExport');
+  if (![body, count, protocol, search, pageSize, prev, next, pageLabel, rangeLabel, refresh].every(Boolean)) return;
+
+  let currentPage = 1;
+  let currentRows = [];
+  let currentMeta = null;
+  let sequence = 0;
+  let searchDelay = null;
+
+  function fmtNum(value, digits = 2) {
+    if (value === null || value === undefined || value === '') return '—';
+    const n = Number(value);
+    return Number.isFinite(n)
+      ? n.toLocaleString('id-ID', { maximumFractionDigits: digits }) : '—';
+  }
+  function fmtTime(value) {
+    if (!value) return '—';
+    const d = new Date(value);
+    if (!Number.isFinite(d.getTime())) return '—';
+    return d.toLocaleString('id-ID', {
+      timeZone: 'Asia/Jakarta', day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+  }
+  function fmtLevel(row) {
+    if (row.water_level_pct !== null && row.water_level_pct !== undefined && row.water_level_pct !== '') {
+      return `${fmtNum(row.water_level_pct)}%`;
+    }
+    if (row.water_level_cm !== null && row.water_level_cm !== undefined && row.water_level_cm !== '') {
+      return `${fmtNum(row.water_level_cm)} cm`;
+    }
+    return '—';
+  }
+  function sourceLabel(row) {
+    if (row.data_origin === 'wireshark_csv') return 'Historis (Wireshark)';
+    if (row.data_origin === 'esp32_live') return 'Diterima dari ESP32';
+    // NULL tidak otomatis berarti sensor sedang online.
+    return 'Tersimpan (asal belum diklasifikasi)';
+  }
+  function addTextCell(tr, value) {
+    const td = document.createElement('td');
+    td.textContent = String(value);
+    tr.appendChild(td);
+  }
+  function showMessage(message) {
+    body.replaceChildren();
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 7;
+    td.textContent = message;
+    tr.appendChild(td);
+    body.appendChild(tr);
+  }
+  function paint() {
+    body.replaceChildren();
+    if (!currentRows.length) {
+      showMessage('Tidak ada data untuk filter ini. Coba protokol atau pencarian lain.');
+    }
+    currentRows.forEach(row => {
+      const tr = document.createElement('tr');
+      addTextCell(tr, fmtTime(row.sensor_timestamp || row.received_at));
+      addTextCell(tr, row.device_id ?? '—');
+      addTextCell(tr, row.protocol ?? '—');
+      addTextCell(tr, fmtNum(row.temperature_c));
+      addTextCell(tr, fmtNum(row.ph_value));
+      addTextCell(tr, fmtLevel(row));
+      const isZero = row.water_level_pct !== null && row.water_level_pct !== undefined && row.water_level_pct !== '' && Number(row.water_level_pct) === 0;
+      addTextCell(tr, sourceLabel(row) + (isZero ? ' · cek kalibrasi 0%' : ''));
+      if (row.source_file) tr.title = `File PCAPNG: ${row.source_file}`;
+      body.appendChild(tr);
+    });
+
+    const m = currentMeta;
+    if (!m) return;
+    const from = m.total === 0 ? 0 : (m.page - 1) * m.pageSize + 1;
+    const to = m.total === 0 ? 0 : Math.min(m.total, (m.page - 1) * m.pageSize + currentRows.length);
+    count.textContent = `${m.total.toLocaleString('id-ID')} data sesuai filter`;
+    rangeLabel.textContent = `Menampilkan ${from.toLocaleString('id-ID')}–${to.toLocaleString('id-ID')} dari ${m.total.toLocaleString('id-ID')}`;
+    pageLabel.textContent = `Halaman ${m.page} / ${m.totalPages}`;
+    prev.disabled = !m.hasPrevious;
+    next.disabled = !m.hasNext;
+  }
+  async function loadLog() {
+    const token = ++sequence;
+    refresh.disabled = true;
+    prev.disabled = true;
+    next.disabled = true;
+    count.textContent = 'Memuat riwayat dari PostgreSQL…';
+    try {
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        pageSize: pageSize.value,
+        protocol: protocol.value,
+        search: search.value.trim()
+      });
+      const response = await fetch(`/api/sensor-readings?${params.toString()}`, { cache: 'no-store' });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || `HTTP ${response.status}`);
+      }
+      const payload = await response.json();
+      if (!payload.success || !Array.isArray(payload.data) || !payload.pagination) {
+        throw new Error('Respons API tidak memiliki data dan pagination.');
+      }
+      if (token !== sequence) return; // respons pencarian lama tidak boleh menimpa yang baru
+      currentRows = payload.data;
+      currentMeta = payload.pagination;
+      paint();
+    } catch (error) {
+      if (token !== sequence) return;
+      currentRows = [];
+      currentMeta = null;
+      showMessage(`Gagal memuat riwayat sensor: ${error.message}`);
+      count.textContent = 'Gagal mengakses API Log Data';
+      rangeLabel.textContent = '—';
+      pageLabel.textContent = 'Halaman —';
+      console.warn('[SiLele Log Data]', error);
+    } finally {
+      if (token === sequence) refresh.disabled = false;
+    }
+  }
+  function resetAndLoad() {
+    currentPage = 1;
+    loadLog();
+  }
+  protocol.addEventListener('change', resetAndLoad);
+  pageSize.addEventListener('change', resetAndLoad);
+  search.addEventListener('input', () => {
+    clearTimeout(searchDelay);
+    searchDelay = setTimeout(resetAndLoad, 300);
+  });
+  prev.addEventListener('click', () => {
+    if (!currentMeta?.hasPrevious) return;
+    currentPage -= 1;
+    loadLog();
+  });
+  next.addEventListener('click', () => {
+    if (!currentMeta?.hasNext) return;
+    currentPage += 1;
+    loadLog();
+  });
+  refresh.addEventListener('click', loadLog);
+  document.querySelector('[data-target="section-log"]')?.addEventListener('click', loadLog);
+
+  if (exportButton) {
+    exportButton.title = 'Ekspor data pada halaman Log Data yang sedang ditampilkan';
+    exportButton.onclick = () => {
+      if (!currentRows.length) {
+        window.alert('Belum ada data pada halaman Log Data untuk diekspor.');
+        return;
+      }
+      function escapeCsv(value) {
+        let str = String(value ?? '');
+        if (/^\s*[=+@\-]/.test(str)) str = "'" + str;
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      const table = [
+        ['waktu_sensor', 'device_id', 'protocol', 'temperature_c', 'ph_value', 'water_level_pct', 'water_level_cm', 'data_origin', 'source_file'],
+        ...currentRows.map(r => [r.sensor_timestamp ?? r.received_at ?? '', r.device_id ?? '', r.protocol ?? '',
+          r.temperature_c ?? '', r.ph_value ?? '', r.water_level_pct ?? '', r.water_level_cm ?? '',
+          r.data_origin ?? '', r.source_file ?? ''])
+      ];
+      const csv = '\ufeff' + table.map(row => row.map(escapeCsv).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `silele_log_halaman_${currentPage}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  }
+  window.SiLeleLog = { reload: loadLog };
+  loadLog();
 })();
