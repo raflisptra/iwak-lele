@@ -89,8 +89,76 @@
         </div>
         <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><i class="fa-solid fa-water hero-wave"></i><div class="hero-art-caption">DATA-DRIVEN AQUACULTURE</div></div>
       </div>
+      <!-- BENTO FITUR: navigasi memakai menu sidebar yang sudah ada; tidak mengganti section/data/API. -->
+      <section class="silele-features" aria-labelledby="sileleFeaturesTitle">
+        <div class="silele-features-heading">
+          <div>
+            <span class="silele-features-eyebrow">JELAJAHI SISTEM</span>
+            <h2 id="sileleFeaturesTitle">Fitur utama SiLele IoT</h2>
+            <p>Pemantauan kolam, analisis komunikasi, serta riwayat pengujian dalam satu dashboard.</p>
+          </div>
+          <span class="silele-features-subtitle"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Monitoring &amp; analisis</span>
+        </div>
+
+        <div class="silele-bento-grid">
+          <article class="silele-bento-card silele-bento-card--featured">
+            <div class="silele-bento-card__top">
+              <span class="silele-bento-tag"><i class="fa-solid fa-star" aria-hidden="true"></i> FITUR UTAMA</span>
+              <i class="fa-solid fa-water silele-bento-watermark" aria-hidden="true"></i>
+            </div>
+            <div class="silele-bento-card__content">
+              <div class="silele-bento-icon"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></div>
+              <h3>Dashboard Monitoring Kolam</h3>
+              <p>Pantau suhu, pH, dan ketinggian air. Pembacaan real-time akan tampil ketika perangkat ESP32 terhubung.</p>
+              <div class="silele-bento-chips" aria-label="Parameter pemantauan"><span>Suhu air</span><span>pH</span><span>Level air</span></div>
+              <a class="silele-bento-action" href="#sensor-monitoring">Lihat parameter air <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </article>
+
+          <article class="silele-bento-card silele-bento-card--qos">
+            <div class="silele-bento-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div>
+            <div class="silele-bento-card__content">
+              <span class="silele-bento-tag">ANALISIS</span>
+              <h3>Perbandingan QoS</h3>
+              <p>Bandingkan hasil komunikasi MQTT, HTTP, dan WebSocket dari rekaman Wireshark.</p>
+              <button class="silele-bento-action" type="button" data-bento-target="section-qos">Buka analisis <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
+          </article>
+
+          <article class="silele-bento-card silele-bento-card--scenario">
+            <div class="silele-bento-icon"><i class="fa-solid fa-network-wired" aria-hidden="true"></i></div>
+            <div class="silele-bento-card__content">
+              <span class="silele-bento-tag">EKSPERIMEN</span>
+              <h3>Skenario Uji</h3>
+              <p>Tinjau baseline, latency, packet loss, bandwidth, dan status bukti rekamannya.</p>
+              <button class="silele-bento-action" type="button" data-bento-target="section-skenario">Lihat skenario <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
+          </article>
+
+          <article class="silele-bento-card silele-bento-card--log">
+            <div class="silele-bento-icon"><i class="fa-solid fa-table-list" aria-hidden="true"></i></div>
+            <div class="silele-bento-card__content">
+              <span class="silele-bento-tag">TELEMETRI</span>
+              <h3>Log Data Sensor</h3>
+              <p>Telusuri riwayat pembacaan sensor yang tersimpan di PostgreSQL, termasuk data historis Wireshark.</p>
+              <button class="silele-bento-action" type="button" data-bento-target="section-log">Jelajahi riwayat <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
+          </article>
+
+          <article class="silele-bento-card silele-bento-card--pcap">
+            <div class="silele-bento-icon"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></div>
+            <div class="silele-bento-card__content">
+              <span class="silele-bento-tag">ARSIP</span>
+              <h3>Arsip PCAPNG</h3>
+              <p>Akses daftar berkas tangkapan Wireshark yang tersedia sebagai bukti pengujian jaringan.</p>
+              <button class="silele-bento-action" type="button" data-bento-target="section-pcap">Buka arsip <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- SLOT KARTU NILAI TERKINI: dikosongkan, tampil "--" sampai sensor terpasang -->
-      <div class="section-intro" data-reveal><div><div class="section-kicker">01 / PEMANTAUAN</div><h2 data-word-title>Parameter air terkini</h2></div><span class="section-side-note">Pembaruan mengikuti data sensor aktual</span></div>
+      <div class="section-intro" id="sensor-monitoring" data-reveal><div><div class="section-kicker">01 / PEMANTAUAN</div><h2 data-word-title>Parameter air terkini</h2></div><span class="section-side-note">Pembaruan mengikuti data sensor aktual</span></div>
       <div class="cards">
         <div class="card">
           <div class="card-head"><i class="fa-solid fa-temperature-half c-suhu"></i> Suhu Air <span class="badge" id="badgeSuhu">DS18B20 • D4</span></div>
@@ -622,5 +690,16 @@ tc qdisc del dev eth0 root</pre>
 <script defer src="js/pcap.js"></script>
 <script type="module" src="js/animations.js"></script>
 
+<!-- Kartu bento menggunakan handler navigasi sidebar yang sudah terpasang di js/app.js. -->
+<script>
+  document.getElementById('section-dashboard')?.addEventListener('click', function(event) {
+    const action = event.target.closest('[data-bento-target]');
+    if (!action || !this.contains(action)) return;
+    const target = action.getAttribute('data-bento-target');
+    const menuButton = Array.from(document.querySelectorAll('#sidebar .nav-btn'))
+      .find(button => button.dataset.target === target);
+    if (menuButton) menuButton.click();
+  });
+</script>
 </body>
 </html>

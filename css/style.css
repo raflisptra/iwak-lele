@@ -323,3 +323,335 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   #section-log .log-pagination { align-items:flex-start; }
   #section-log .log-page-actions { width:100%; justify-content:space-between; }
 }
+
+
+/* ======================================================================
+   SiLele IoT | Bento fitur + glassmorphism + grain — CSS tambahan aman
+   Hanya tampilan. Tidak menyentuh data PostgreSQL, API, atau ID grafik.
+   ====================================================================== */
+:root {
+  --silele-bento-gap: 16px;
+  --silele-glass-surface: rgba(255, 255, 255, .73);
+  --silele-glass-border: rgba(255, 255, 255, .75);
+  --silele-glass-shadow: 0 14px 38px rgba(19, 66, 76, .085);
+}
+
+/* Latar berwarna; noise berada DI BELAKANG konten dan tidak menerima klik. */
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 87% 12%, rgba(71, 185, 194, .23), transparent 41%),
+    radial-gradient(ellipse at 15% 57%, rgba(75, 184, 155, .17), transparent 44%),
+    radial-gradient(ellipse at 74% 91%, rgba(111, 161, 219, .17), transparent 42%),
+    var(--bg);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.74%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23n%29%22%20opacity%3D%22.75%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+}
+.layout { position: relative; z-index: 1; }
+
+/* Transparan + blur, namun cukup pekat agar teks dan tabel tetap terbaca. */
+.main .panel,
+.main .card:not(.dark),
+.main .mini-stat {
+  background: var(--silele-glass-surface);
+  border: 1px solid var(--silele-glass-border);
+  box-shadow: var(--silele-glass-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+.main .card.dark { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+/* Bento berada pada halaman Dashboard SAJA; menu dan section lain tetap ada. */
+.silele-features {
+  position: relative;
+  margin: 2px 0 29px;
+  padding: clamp(16px, 2.4vw, 25px);
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 25px;
+  background: rgba(255,255,255,.19);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.silele-features-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 0 0 19px;
+}
+.silele-features-eyebrow {
+  display: inline-block;
+  margin: 0 0 7px;
+  color: #087967;
+  letter-spacing: .16em;
+  font-size: 10px;
+  font-weight: 850;
+}
+.silele-features-heading h2 {
+  color: var(--ink);
+  font-size: clamp(21px, 2.1vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  margin: 0 0 7px;
+}
+.silele-features-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 620px;
+  margin: 0;
+}
+.silele-features-subtitle {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  padding-bottom: 4px;
+}
+.silele-features-subtitle i { margin-right: 4px; }
+.silele-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: var(--silele-bento-gap);
+  align-items: stretch;
+}
+.silele-bento-card {
+  grid-column: span 6;
+  min-width: 0;
+  min-height: 212px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 21px;
+  padding: clamp(18px, 2vw, 24px);
+  color: var(--ink);
+  background: var(--silele-glass-surface);
+  border: 1px solid var(--silele-glass-border);
+  box-shadow: var(--silele-glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.silele-bento-card::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  right: -75px;
+  top: -90px;
+  border-radius: 50%;
+  background: rgba(20, 164, 162, .10);
+  filter: blur(8px);
+  pointer-events: none;
+}
+.silele-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(28, 158, 152, .42);
+  box-shadow: 0 18px 42px rgba(17, 77, 85, .12);
+}
+.silele-bento-card--featured {
+  grid-column: span 7;
+  grid-row: span 2;
+  min-height: 438px;
+  justify-content: space-between;
+  color: #f5fffd;
+  background: linear-gradient(140deg, rgba(8,50,64,.91), rgba(7,111,106,.83));
+  border-color: rgba(183, 250, 235, .28);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.silele-bento-card--featured::before {
+  width: 370px;
+  height: 370px;
+  top: -135px;
+  right: -155px;
+  background: rgba(51, 227, 196, .17);
+  filter: blur(24px);
+}
+.silele-bento-card--qos,
+.silele-bento-card--scenario { grid-column: span 5; }
+.silele-bento-card--log,
+.silele-bento-card--pcap { grid-column: span 6; min-height: 205px; }
+.silele-bento-card__top { display:flex; justify-content:space-between; align-items:start; }
+.silele-bento-watermark { color: rgba(160, 247, 227,.21); font-size: 75px; pointer-events:none; }
+.silele-bento-icon {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: rgba(14, 138, 131, .10);
+  color: #087f79;
+  font-size: 18px;
+}
+.silele-bento-card--featured .silele-bento-icon {
+  width: 57px;
+  height: 57px;
+  border-radius: 16px;
+  font-size: 24px;
+  color: #d5fff6;
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.12);
+}
+.silele-bento-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: #087b72;
+  font-size: 10px;
+  letter-spacing: .11em;
+  font-weight: 800;
+}
+.silele-bento-card--featured .silele-bento-tag { color: #bbf7e8; }
+.silele-bento-card__content { display:flex; flex-direction:column; align-items:flex-start; gap:0; flex:1; }
+.silele-bento-card__content .silele-bento-tag { margin: 12px 0 4px; }
+.silele-bento-card h3 {
+  color: inherit;
+  font-size: clamp(17px,1.65vw,21px);
+  line-height: 1.22;
+  letter-spacing: -.024em;
+  margin: 6px 0 8px;
+}
+.silele-bento-card--featured h3 { font-size: clamp(24px,2.6vw,34px); max-width: 440px; margin-top: 16px; }
+.silele-bento-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0 0 13px;
+  max-width: 390px;
+}
+.silele-bento-card--featured p { color: #d4eee9; font-size: 13px; max-width: 455px; }
+.silele-bento-chips { display:flex; flex-wrap:wrap; gap:7px; margin:4px 0 17px; }
+.silele-bento-chips span {
+  padding: 6px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(255,255,255,.24);
+  background: rgba(255,255,255,.09);
+  color: #e9fffa;
+  font-size: 11px;
+  font-weight: 650;
+}
+.silele-bento-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content: flex-start;
+  gap:9px;
+  margin-top:auto;
+  padding: 7px 0;
+  min-height: 35px;
+  border:0;
+  border-radius: 0;
+  background:transparent;
+  color:#087f78;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:750;
+  text-align:left;
+  text-decoration:none;
+  cursor:pointer;
+  transition: gap .18s ease, color .18s ease;
+}
+.silele-bento-action:hover { gap:13px; color:#07635f; }
+.silele-bento-action:focus-visible { outline: 3px solid #149a92; outline-offset: 3px; border-radius:5px; }
+.silele-bento-card--featured .silele-bento-action { color:#a4ffec; }
+.silele-bento-card--featured .silele-bento-action:hover { color:#fff; }
+
+/* Tema gelap: permukaan kaca lebih pekat agar kontras tetap tinggi. */
+[data-theme="dark"] {
+  --silele-glass-surface: rgba(19, 33, 51, .83);
+  --silele-glass-border: rgba(167, 209, 224, .14);
+  --silele-glass-shadow: 0 16px 42px rgba(0,0,0,.19);
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 86% 12%, rgba(17, 119, 129, .19), transparent 43%),
+    radial-gradient(ellipse at 18% 54%, rgba(20, 100, 83, .18), transparent 43%),
+    radial-gradient(ellipse at 76% 94%, rgba(46, 84, 155, .15), transparent 43%),
+    var(--bg);
+}
+[data-theme="dark"] body::before { opacity:.045; mix-blend-mode:screen; }
+[data-theme="dark"] .silele-features { background: rgba(17,32,49,.32); border-color: rgba(172,221,233,.11); }
+[data-theme="dark"] .silele-features-eyebrow { color: #6ee7cd; }
+[data-theme="dark"] .silele-bento-icon { background:rgba(82,217,198,.13);color:#76e8db; }
+[data-theme="dark"] .silele-bento-tag { color:#88e2d8; }
+[data-theme="dark"] .silele-bento-action { color:#83e5d7; }
+[data-theme="dark"] .silele-bento-action:hover { color:#c3fff1; }
+[data-theme="dark"] .silele-bento-card--featured {
+  background:linear-gradient(145deg,rgba(7,52,66,.94),rgba(8,94,91,.91));
+  border-color:rgba(171,250,230,.2);
+  color:#f5fffd;
+}
+[data-theme="dark"] .silele-bento-card--featured p {color:#d2ede8;}
+[data-theme="dark"] .silele-bento-card--featured .silele-bento-tag {color:#baf7e6;}
+[data-theme="dark"] .silele-bento-card--featured .silele-bento-icon {color:#d8fff6;}
+
+/* Tablet: satu kartu utama lebar penuh, berikutnya dua kolom. */
+@media (max-width: 1040px) {
+  .silele-bento-card--featured { grid-column:1 / -1; grid-row:auto; min-height:300px; }
+  .silele-bento-card--qos, .silele-bento-card--scenario,
+  .silele-bento-card--log, .silele-bento-card--pcap { grid-column:span 6; }
+}
+/* HP: setiap kotak satu kolom, jarak seragam. */
+@media (max-width: 680px) {
+  :root { --silele-bento-gap: 12px; }
+  .silele-features { padding:14px; border-radius:19px; margin-bottom:22px; }
+  .silele-features-heading { display:block; margin-bottom:15px; }
+  .silele-features-subtitle { display:none; }
+  .silele-bento-grid { grid-template-columns:minmax(0,1fr); gap:var(--silele-bento-gap); }
+  .silele-bento-card, .silele-bento-card--featured, .silele-bento-card--qos,
+  .silele-bento-card--scenario, .silele-bento-card--log, .silele-bento-card--pcap {
+    grid-column:1 / -1; grid-row:auto; min-height:205px; padding:18px; border-radius:17px;
+  }
+  .silele-bento-card--featured { min-height:325px; }
+  .silele-bento-card--featured h3 { font-size:25px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .silele-bento-card, .silele-bento-action { transition:none; }
+  .silele-bento-card:hover { transform:none; }
+}
+
+/* ======================================================================
+   GRAIN HANYA DI LATAR (BACKGROUND-ONLY)
+   - Panel Bento, kartu, dan hero tidak lagi mendapat overlay grain.
+   - Lapisan ini berada di belakang .layout, sehingga tidak menutupi teks.
+   - pointer-events:none menjamin klik/interaksi tidak terhalang.
+   ====================================================================== */
+:root {
+  --silele-grain-pattern: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMTgwIDE4MCI+PGcgZmlsbD0iIzE3MmEzNiI+PGNpcmNsZSBjeD0iNDMiIGN5PSIxNTciIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIzIiBjeT0iMzQiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI2MSIgY3k9IjE0MCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjMiIGN5PSI3OCIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjE0MyIgY3k9IjEwIiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iODYiIGN5PSIxNjgiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIwIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxNzYiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjE3MSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9Ijk2IiBjeT0iMTI4IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iNTgiIGN5PSIxMTQiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxMzciIGN5PSI3NSIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjI5IiBjeT0iOTkiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxNzMiIGN5PSIxNjUiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIzNSIgY3k9Ijk3IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iNDUiIGN5PSI5MCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iMTIxIiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iNTIiIGN5PSIxMTAiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI1NyIgY3k9IjIxIiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iNzEiIGN5PSI2OSIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjkxIiBjeT0iOTgiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMTgiIGN5PSI3MiIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iMTE3IiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iNzEiIGN5PSIxMjAiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxIiBjeT0iMTAyIiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iNzkiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxNzYiIGN5PSI5NyIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMjkiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjE0MCIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjQyIiBjeT0iMTM4IiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iMTkiIGN5PSIxNjEiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxNDYiIGN5PSI2NCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjE3MiIgY3k9IjEwNCIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iMzYiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxNjQiIGN5PSIxMTYiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxMzYiIGN5PSI1MCIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjgxIiBjeT0iMTciIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxNTciIGN5PSIxMDgiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxMDQiIGN5PSIxMzEiIHI9IjAuMzUiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjE0NyIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNDAiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxOSIgY3k9IjEwOCIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjEyNCIgY3k9IjExMyIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjciIGN5PSIyOCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjEyMSIgY3k9IjgxIiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iNDUiIGN5PSIxMTAiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjEwMSIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjU1IiBjeT0iMiIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjY5IiBjeT0iMTU4IiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iOTEiIGN5PSIxMSIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjE1OSIgY3k9IjY5IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iNzUiIGN5PSIxNjMiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxMDQiIGN5PSIxNjUiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxMDgiIGN5PSIyMCIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjEwNCIgY3k9IjkwIiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iODciIGN5PSIxNTciIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMTAiIGN5PSI1OSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjIiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI0MyIgY3k9IjkiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjI4IiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iNDYiIGN5PSIxNTkiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxNDQiIGN5PSI4IiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iMjciIGN5PSIxNDEiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjExNSIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjU0IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iNjYiIGN5PSIyNCIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjE1NyIgY3k9IjE2IiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iMTU0IiBjeT0iMzIiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxMjMiIGN5PSI4NiIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjEzNSIgY3k9IjI5IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSIxNTgiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSI4NSIgY3k9IjQiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxMzIiIGN5PSI5IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTYzIiBjeT0iMTIxIiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTA2IiBjeT0iNzgiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI4NiIgY3k9IjEzMCIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjEyIiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iOTUiIGN5PSI1MCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjQzIiBjeT0iMTczIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iNjkiIGN5PSI0NyIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjE0MSIgY3k9IjE2MyIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iNzQiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI1OCIgY3k9Ijg1IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iMTIxIiBjeT0iMzAiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI1OCIgY3k9IjU2IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iMTE0IiBjeT0iMTc0IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iNzEiIGN5PSI3IiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSIzIiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iODEiIGN5PSIyOCIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjE2MiIgY3k9IjE0MyIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iOSIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjE2NyIgY3k9IjgzIiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iMTExIiBjeT0iMzIiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI2MyIgY3k9IjY5IiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iNjgiIGN5PSIxMzYiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjUyIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iNjgiIGN5PSIxMDMiIHI9IjAuMzUiLz48Y2lyY2xlIGN4PSI3MiIgY3k9IjM2IiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iMTY1IiBjeT0iNTUiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMzYiIGN5PSIyOCIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjEzMyIgY3k9IjE4IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iMzEiIGN5PSI4IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTIyIiBjeT0iMzkiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjUyIiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iNzUiIGN5PSIyMSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjI2IiBjeT0iMTEyIiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTEiIGN5PSI3IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iMTEzIiBjeT0iNCIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjE0NiIgY3k9IjEzMSIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjE2NCIgY3k9IjcwIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI5OSIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjM4IiBjeT0iNDMiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxMTQiIGN5PSIxNyIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjciIGN5PSIxMDYiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxMzUiIGN5PSIxNCIgcj0iMC44NSIvPjxjaXJjbGUgY3g9Ijg1IiBjeT0iMjAiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxNjkiIGN5PSI1MCIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjEyOSIgY3k9IjExNCIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjExNyIgY3k9IjY1IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNDEiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMTgiIGN5PSIxNTUiIHI9IjAuMzUiLz48Y2lyY2xlIGN4PSIxMjMiIGN5PSI3MSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNjIiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxNTMiIGN5PSIyOSIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjQiIGN5PSIxNiIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjExMiIgY3k9IjE3NiIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjExIiBjeT0iOTgiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI2NyIgY3k9IjEwMiIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjEzMyIgY3k9IjE1OCIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iMjIiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxMDIiIGN5PSI4MyIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjEyMSIgY3k9IjEyOCIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjEzMCIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEwIiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iMTM5IiBjeT0iNTYiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxMzgiIGN5PSIzNCIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjciIGN5PSIyMyIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9Ijk2IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iNDEiIGN5PSIzMiIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjczIiBjeT0iODUiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI5OCIgY3k9IjY0IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iNzIiIGN5PSIxMzgiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIzIiBjeT0iMzAiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIyNSIgY3k9IjE0NCIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjEwNSIgY3k9IjEzNCIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjE2NiIgY3k9IjQyIiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iMTQ5IiBjeT0iMTYwIiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTU1IiBjeT0iOTEiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxNTMiIGN5PSIxNDkiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxOSIgY3k9IjEyNSIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjgiIGN5PSIyNCIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjEwNyIgY3k9IjQyIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iMzEiIGN5PSI4OSIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjYxIiBjeT0iMTUiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYzIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iNTUiIGN5PSIxNjQiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSIxMzUiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE1NCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjE1MSIgY3k9Ijk5IiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MSIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjEzMiIgY3k9IjEwMiIgcj0iMC41NSIvPjxjaXJjbGUgY3g9Ijg3IiBjeT0iMTc0IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iMTM4IiBjeT0iMzEiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMTEiIGN5PSIxMjUiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjEzOSIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjEyNyIgY3k9IjE4IiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iMTUzIiBjeT0iMTQ2IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTIyIiBjeT0iMTYyIiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iMTU1IiBjeT0iMTAxIiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iMTMiIGN5PSIxNzEiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxNjIiIGN5PSI2NiIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNjMiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjUyIiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iNjIiIGN5PSIxMTciIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSIxNDkiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE1OCIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjEwNiIgY3k9IjkxIiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iNTUiIGN5PSIxNDQiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxNjciIGN5PSI5NiIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNyIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjciIGN5PSIxNjAiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxMDEiIGN5PSIxMDAiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIzIiBjeT0iODEiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxNjQiIGN5PSI1NyIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjQwIiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iMTI3IiBjeT0iMzAiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjQ3IiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxNDQiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSI1NCIgY3k9IjQiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSI5NSIgY3k9IjE2MSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9Ijk3IiBjeT0iMTE4IiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iMTMiIGN5PSI1OSIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjExMyIgY3k9IjE1IiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iOTkiIGN5PSIzOCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjE2MSIgY3k9IjMyIiByPSIwLjk1Ii8+PGNpcmNsZSBjeD0iMTU4IiBjeT0iMTY4IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iNzQiIGN5PSIxNDQiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMjYiIGN5PSIxMyIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9Ijk2IiBjeT0iMTA5IiByPSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTA2IiBjeT0iMTQxIiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iMTUyIiBjeT0iMjMiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxMyIgY3k9IjE3MCIgcj0iMC41NSIvPjxjaXJjbGUgY3g9Ijk4IiBjeT0iOCIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjEzOCIgY3k9IjYyIiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iODMiIGN5PSI3NyIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iNTIiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIxNTMiIGN5PSIxMzAiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjEzMiIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjUiIGN5PSIxMTEiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxNyIgY3k9IjYiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMzkiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjQzIiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSI5MSIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjcxIiBjeT0iNjEiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSI3NyIgY3k9IjE1NyIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjE1NyIgcj0iMC45NSIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjExMCIgcj0iMC40NSIvPjxjaXJjbGUgY3g9IjE2MyIgY3k9IjE1IiByPSIwLjg1Ii8+PGNpcmNsZSBjeD0iMTkiIGN5PSIxMjkiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxMzAiIGN5PSI1IiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iNDciIGN5PSIxNjIiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI3MiIgY3k9IjE0IiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iODkiIGN5PSIxMzEiIHI9IjAuNDUiLz48Y2lyY2xlIGN4PSI1OCIgY3k9IjE1NSIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjE5IiBjeT0iMTEiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI3OCIgY3k9IjE0NyIgcj0iMC40NSIvPjxjaXJjbGUgY3g9Ijc0IiBjeT0iMTQyIiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMjQiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSIxNTkiIGN5PSIxMDIiIHI9IjAuMzUiLz48Y2lyY2xlIGN4PSIxNDciIGN5PSIxNTMiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxIiBjeT0iNzciIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjExMSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNjYiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI3MiIgY3k9Ijg5IiByPSIwLjQ1Ii8+PGNpcmNsZSBjeD0iNzEiIGN5PSIxMTkiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjU1IiByPSIwLjc1Ii8+PGNpcmNsZSBjeD0iODQiIGN5PSIxNDEiIHI9IjAuODUiLz48Y2lyY2xlIGN4PSIxMzgiIGN5PSIxMjkiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI2NSIgY3k9IjE2NSIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjQxIiBjeT0iOTEiIHI9IjAuNjUiLz48Y2lyY2xlIGN4PSIxMzQiIGN5PSIxMTYiIHI9IjAuOTUiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjQwIiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iMTI5IiBjeT0iNzIiIHI9IjAuNzUiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjE1MSIgcj0iMC43NSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgzIiByPSIwLjM1Ii8+PGNpcmNsZSBjeD0iOTMiIGN5PSIxNyIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjExOCIgY3k9IjYwIiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyMyIgcj0iMC4zNSIvPjxjaXJjbGUgY3g9IjEzNCIgY3k9IjYiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSI0NiIgcj0iMC42NSIvPjxjaXJjbGUgY3g9IjE1NiIgY3k9IjE3MSIgcj0iMC44NSIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iMzgiIHI9IjAuNTUiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjE2MiIgcj0iMC41NSIvPjxjaXJjbGUgY3g9IjE3MiIgY3k9IjI1IiByPSIwLjU1Ii8+PGNpcmNsZSBjeD0iMTEzIiBjeT0iOCIgcj0iMC40NSIvPjwvZz48L3N2Zz4=");
+}
+
+/* Bintik hanya dilukis pada latar belakang halaman. */
+body::before {
+  background-image: var(--silele-grain-pattern);
+  background-size: 180px 180px;
+  opacity: .23;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+[data-theme="dark"] body::before {
+  filter: invert(1);
+  opacity: .26;
+  mix-blend-mode: screen;
+}
+
+/* Tidak ada aturan ::before/::after grain pada .silele-features,
+   .silele-bento-card, atau .hero-banner. Seluruh tampilan aslinya
+   (glassmorphism, gradient, ukuran, hover) tetap mengikuti CSS lama. */
