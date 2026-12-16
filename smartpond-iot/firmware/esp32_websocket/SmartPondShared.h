@@ -1,8 +1,4 @@
 #pragma once
-
-// Smart Pond: sensor real mode based on team's original sketch.
-// ESP32 classic (WROOM/DevKit); Arduino-ESP32 3.x; ArduinoJson 7.x.
-// Copy secrets.example.h -> secrets.h in EACH sketch folder.
 #include <Arduino.h>
 #include <WiFi.h>
 #include <time.h>
@@ -22,10 +18,9 @@
 #error NODE_PROTOCOL must be defined before SmartPondShared.h
 #endif
 
-// As in the team's original DS18B20/pH-4502C/water-level sketch.
 constexpr int TEMP_GPIO  = 4;
-constexpr int PH_GPIO    = 34;  // ESP32 classic ADC1: Wi-Fi-safe
-constexpr int WATER_GPIO = 35;  // ESP32 classic ADC1: Wi-Fi-safe
+constexpr int PH_GPIO    = 34;  
+constexpr int WATER_GPIO = 35;  
 static OneWire oneWire(TEMP_GPIO);
 static DallasTemperature tempSensors(&oneWire);
 static uint32_t sequenceNumber = 0;
@@ -80,9 +75,6 @@ static SensorReadings readSensors(uint32_t seq) {
     temperatureC = NAN;
   }
 
-  // 2) pH-4502C: GPIO 34. Preserve original approximation:
-  // phVoltage = phRaw * (3.3 / 4095)
-  // phValue = 7 - ((phVoltage - voltAtPh7) * slope)
   const int phRaw = analogRead(PH_GPIO);
   const float phVoltage = phRaw * (3.3f / 4095.0f);
   float phValue = 7.0f - ((phVoltage - PH_VOLT_AT_PH7) * PH_SLOPE);
@@ -92,8 +84,6 @@ static SensorReadings readSensors(uint32_t seq) {
   const int waterRaw = analogRead(WATER_GPIO);
   float waterPercent = NAN;
   if (WATER_RAW_MAX > WATER_RAW_MIN) {
-    // A reading pinned at ADC=4095 was previously observed on this project.
-    // Do not silently report 100% if the ADC has saturated.
     if (INVALIDATE_SATURATED_WATER && waterRaw >= 4090) {
       Serial.println("WARN: water-level ADC saturated (raw near 4095); check sensor/voltage/cabling");
     } else {
@@ -185,16 +175,34 @@ static String preparePayload(uint32_t seq, bool aes) {
 static void initShared() {
   Serial.begin(115200);
   delay(400);
+
   uint8_t idBytes[8];
   esp_fill_random(idBytes, sizeof(idBytes));
   bootId = toHex(idBytes, sizeof(idBytes));
+
   tempSensors.begin();
   analogReadResolution(12);
   analogSetPinAttenuation(PH_GPIO, ADC_11db);
   analogSetPinAttenuation(WATER_GPIO, ADC_11db);
+
   WiFi.mode(WIFI_STA);
+
+  IPAddress local_IP(192, 168, 10, 3);
+  IPAddress gateway(192, 168, 10, 1);
+  IPAddress subnet(255, 255, 255, 0);
+  IPAddress primaryDNS(1, 1, 1, 1);
+  IPAddress secondaryDNS(8, 8, 8, 8);
+
+  if (!WiFi.config(local_IP, gateway, subnet,
+                   primaryDNS, secondaryDNS)) {
+    Serial.println("Static IP configuration failed");
+    return;
+  }
+
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.printf("Node=%s, boot=%s, protocol=%s\n", NODE_ID, bootId.c_str(), NODE_PROTOCOL);
+
+  Serial.printf("Node=%s, boot=%s, protocol=%s\n",
+                NODE_ID, bootId.c_str(), NODE_PROTOCOL);
   Serial.println("REAL SENSORS: GPIO4=DS18B20, GPIO34=pH, GPIO35=level");
   Serial.println("Serial '1' = enable AES; '0' = disable AES");
 }

@@ -44,3 +44,10 @@ void loop() {
     Serial.printf("WS seq=%lu sent=%d bytes=%u AES=%d\n", (unsigned long)seq, sent, (unsigned)json.length(), enableAes);
   }
 }
+
+
+
+
+
+
+
