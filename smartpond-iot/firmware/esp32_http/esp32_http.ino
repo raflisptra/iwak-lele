@@ -21,7 +21,8 @@ void loop() {
     if (json.isEmpty()) return;
     WiFiClient net;
     HTTPClient http;
-    String url = String("http://") + SERVER_IP + ":" + String(SERVER_PORT) + "/ingest/http";
+    String url = String("http://") + SERVER_IP + ":" 
+    + String(SERVER_PORT) + "/ingest/http";
     http.setTimeout(3000);
     if (!http.begin(net, url)) {
       Serial.println("HTTP begin failed");
@@ -37,3 +38,21 @@ void loop() {
     http.end();
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
