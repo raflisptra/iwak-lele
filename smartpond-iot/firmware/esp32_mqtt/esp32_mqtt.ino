@@ -7,6 +7,7 @@ WiFiClient net;
 PubSubClient mqtt(net);
 uint32_t nextSend = 0;
 
+
 void connectMqtt() {
   if (WiFi.status() != WL_CONNECTED || mqtt.connected()) return;
   static uint32_t nextRetry = 0;
@@ -41,3 +42,15 @@ void loop() {
     Serial.printf("MQTT seq=%lu published=%d bytes=%u AES=%d\n", (unsigned long)seq, published, (unsigned)json.length(), enableAes);
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
