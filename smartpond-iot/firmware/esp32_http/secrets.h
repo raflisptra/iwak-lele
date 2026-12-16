@@ -1,13 +1,13 @@
 #pragma once
 #define WIFI_SSID "Clarias"
-#define WIFI_PASSWORD "iwaklele"
+#define WIFI_PASSWORD "---"
 #define SERVER_IP "192.168.30.2"
 #define SERVER_PORT 3000
 #define MQTT_PORT 1883
 #define MQTT_USER "pbllele"
-#define MQTT_PASSWORD "iwaklele"
-#define DEVICE_TOKEN "1d305e7e63d75c0cf4f235988979897b1d1800664be37ec4"
-#define AES_KEY_HEX "05faf845245203c12505f08bb1113b7b7e9c387c330c3e9b0714a5ff8fec55e6"
+#define MQTT_PASSWORD "---"
+#define DEVICE_TOKEN "---"
+#define AES_KEY_HEX "---"
 
 #define SIMULATE_SENSORS 0
 #define DEFAULT_USE_AES true
